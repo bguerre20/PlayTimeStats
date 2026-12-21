@@ -1,0 +1,6 @@
+.tools/
+lint-report.txt
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
