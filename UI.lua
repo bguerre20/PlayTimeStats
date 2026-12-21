@@ -185,19 +185,19 @@ local function UpdateCharacterListScroll()
 
             row.lvlText:SetText(tostring(m.level))
 
-            -- Honest zero-baseline inline Tufte proportional bar
+            -- Honest zero-baseline inline Damage-Meter style proportional bar
             local barMaxW = row.barTrack:GetWidth()
             if m.totalPlayed > 0 then
                 local frac = math.min(1, m.totalPlayed / maxPlayed)
-                row.barFill:SetWidth(math.max(2, barMaxW * frac))
-                row.barFill:SetColorTexture(cr, cg, cb, 0.85)
+                row.barFill:SetWidth(math.max(4, barMaxW * frac))
+                row.barFill:SetVertexColor(cr, cg, cb, 0.94)
                 row.barFill:Show()
-                row.barFillBorder:SetColor(addon.COLORS.borderBronze, 0.85)
-                row.barFillBorder:SetShown(true)
+                row.barFillCap:SetShown(frac < 0.99)
             else
                 row.barFill:Hide()
-                row.barFillBorder:SetShown(false)
+                row.barFillCap:Hide()
             end
+            row.barBorder:SetTint(addon.COLORS.borderTint, 1.0)
 
             row.playedText:SetText(addon.FormatDuration(m.totalPlayed))
 
@@ -352,12 +352,10 @@ local function BuildOverviewPage(parent)
     barNote:SetText("Overlaps allowed")
 
     local accountBars = addon.CreateHorizontalBarChart(barWell, {
-        width = 320,
+        width = 322,
         maxRows = 4,
-        rowHeight = 28,
-        barHeight = 12,
-        labelWidth = 58,
-        valueWidth = 88,
+        rowHeight = 29,
+        barHeight = 22,
     })
     accountBars:SetPoint("TOPLEFT", barWell, "TOPLEFT", 10, -28)
     page.accountBars = accountBars
@@ -451,20 +449,35 @@ local function BuildOverviewPage(parent)
         lvlText:SetJustifyH("CENTER")
         row.lvlText = lvlText
 
-        local barTrack = row:CreateTexture(nil, "BORDER", nil, 0)
-        barTrack:SetSize(184, 10)
-        barTrack:SetPoint("LEFT", row, "LEFT", 204, 0)
-        barTrack:SetColorTexture(0.11, 0.09, 0.07, 0.72)
-        row.barTrack = barTrack
-        row.barTrackBorder = addon.CreateEdgeBorder(row, barTrack, addon.COLORS.borderBronze, 0.36, "ARTWORK", 1)
+        local barBox = CreateFrame("Frame", nil, row)
+        barBox:SetSize(184, 16)
+        barBox:SetPoint("LEFT", row, "LEFT", 204, 0)
+        row.barBox = barBox
 
-        local barFill = row:CreateTexture(nil, "ARTWORK", nil, 0)
-        barFill:SetHeight(10)
-        barFill:SetPoint("LEFT", barTrack, "LEFT", 0, 0)
-        barFill:SetWidth(2)
+        local barTrack = barBox:CreateTexture(nil, "BORDER", nil, 0)
+        barTrack:SetPoint("TOPLEFT", barBox, "TOPLEFT", 2, -2)
+        barTrack:SetPoint("BOTTOMRIGHT", barBox, "BOTTOMRIGHT", -2, 2)
+        barTrack:SetColorTexture(0.08, 0.07, 0.06, 0.90)
+        row.barTrack = barTrack
+
+        local barFill = barBox:CreateTexture(nil, "ARTWORK", nil, 0)
+        barFill:SetPoint("TOPLEFT", barTrack, "TOPLEFT", 0, 0)
+        barFill:SetPoint("BOTTOMLEFT", barTrack, "BOTTOMLEFT", 0, 0)
+        barFill:SetWidth(4)
+        barFill:SetTexture(addon.BAR_TEXTURE_PATH)
+        barFill:SetVertexColor(0.5, 0.5, 0.5, 0.94)
+        barFill:Hide()
         row.barFill = barFill
-        row.barFillBorder = addon.CreateEdgeBorder(row, barFill, addon.COLORS.borderBronze, 0.85, "ARTWORK", 2)
-        row.barFillBorder:SetShown(false)
+
+        local barFillCap = barBox:CreateTexture(nil, "ARTWORK", nil, 1)
+        barFillCap:SetWidth(1)
+        barFillCap:SetPoint("TOPRIGHT", barFill, "TOPRIGHT", 0, 0)
+        barFillCap:SetPoint("BOTTOMRIGHT", barFill, "BOTTOMRIGHT", 0, 0)
+        barFillCap:SetColorTexture(1.0, 0.96, 0.88, 0.30)
+        barFillCap:Hide()
+        row.barFillCap = barFillCap
+
+        row.barBorder = addon.CreateNotchedBorder(barBox, barBox, 6.5, "OVERLAY", 2)
 
         local playedText = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         playedText:SetPoint("LEFT", row, "LEFT", 398, 0)
@@ -492,9 +505,7 @@ local function BuildOverviewPage(parent)
             if not m then
                 return
             end
-            if selfBtn.barFill:IsShown() then
-                selfBtn.barFillBorder:SetColor(addon.COLORS.borderBronzeHover, 1.0)
-            end
+            selfBtn.barBorder:SetTint(addon.COLORS.borderTintHover, 1.0)
             GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
             local cr, cg, cb = addon.GetClassColor(m.classFile)
             GameTooltip:AddLine(string.format("%s - %s", m.name, m.realm), cr, cg, cb)
@@ -507,9 +518,7 @@ local function BuildOverviewPage(parent)
         end)
 
         row:SetScript("OnLeave", function(selfBtn)
-            if selfBtn.barFill:IsShown() then
-                selfBtn.barFillBorder:SetColor(addon.COLORS.borderBronze, 0.85)
-            end
+            selfBtn.barBorder:SetTint(addon.COLORS.borderTint, 1.0)
             GameTooltip:Hide()
         end)
 
@@ -624,12 +633,10 @@ local function BuildDetailPage(parent)
     barNote:SetText("Overlaps allowed")
 
     local detailBars = addon.CreateHorizontalBarChart(barWell, {
-        width = 320,
+        width = 322,
         maxRows = 4,
-        rowHeight = 32,
-        barHeight = 14,
-        labelWidth = 58,
-        valueWidth = 88,
+        rowHeight = 34,
+        barHeight = 24,
     })
     detailBars:SetPoint("TOPLEFT", barWell, "TOPLEFT", 10, -32)
     page.detailBars = detailBars
@@ -645,22 +652,18 @@ local function BuildDetailPage(parent)
     dailyTitle:SetTextColor(0.85, 0.65, 0.35)
     dailyTitle:SetText("Last 7 Days Playtime")
 
-    -- Inline mini swatch legend (Tufte direct key)
-    local idleSwatch = dailyWell:CreateTexture(nil, "ARTWORK", nil, 0)
-    idleSwatch:SetSize(8, 8)
-    idleSwatch:SetPoint("TOPRIGHT", dailyWell, "TOPRIGHT", -242, -12)
-    idleSwatch:SetColorTexture(addon.COLORS.idle[1], addon.COLORS.idle[2], addon.COLORS.idle[3], 1)
-    addon.CreateEdgeBorder(dailyWell, idleSwatch, addon.COLORS.borderBronze, 0.85, "ARTWORK", 2)
+    -- Inline mini swatch legend (sculpted notched swatches matching Damage-Meter bars)
+    local idleSwatch = addon.CreateFramedSwatch(dailyWell, 12)
+    idleSwatch:SetPoint("TOPRIGHT", dailyWell, "TOPRIGHT", -240, -10)
+    idleSwatch:SetSwatchColor(addon.COLORS.idle, 1.0)
 
     local idleLbl = dailyWell:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     idleLbl:SetPoint("LEFT", idleSwatch, "RIGHT", 5, 0)
     idleLbl:SetText("Idle")
 
-    local activeSwatch = dailyWell:CreateTexture(nil, "ARTWORK", nil, 0)
-    activeSwatch:SetSize(8, 8)
+    local activeSwatch = addon.CreateFramedSwatch(dailyWell, 12)
     activeSwatch:SetPoint("RIGHT", idleSwatch, "LEFT", -46, 0)
-    activeSwatch:SetColorTexture(addon.COLORS.active[1], addon.COLORS.active[2], addon.COLORS.active[3], 1)
-    addon.CreateEdgeBorder(dailyWell, activeSwatch, addon.COLORS.borderBronze, 0.85, "ARTWORK", 2)
+    activeSwatch:SetSwatchColor(addon.COLORS.active, 1.0)
 
     local activeLbl = dailyWell:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     activeLbl:SetPoint("LEFT", activeSwatch, "RIGHT", 5, 0)

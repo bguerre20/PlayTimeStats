@@ -3,28 +3,30 @@ local ADDON_NAME, addon = ...
 addon.ADDON_NAME = ADDON_NAME
 addon.TITLE = "PlayTimeStats"
 addon.ICON_PATH = "Interface\\AddOns\\PlayTimeStats\\Media\\Icon"
+addon.NOTCHED_BORDER_PATH = "Interface\\AddOns\\PlayTimeStats\\Media\\NotchedBorder"
+addon.DONUT_BEZEL_PATH = "Interface\\AddOns\\PlayTimeStats\\Media\\DonutBezel"
+addon.BAR_TEXTURE_PATH = "Interface\\TargetingFrame\\UI-StatusBar"
 addon.SCHEMA_VERSION = 1
 addon.MAX_DAILY_DAYS = 14
 
--- Tufte-inspired muted Classic Azeroth palette (colorblind-conscious, zero neon)
+-- Classic Azeroth / Damage-Meter inspired palette (rich emerald Active + sculpted metallic-bronze borders)
 addon.COLORS = {
     gold = { 1.0, 0.82, 0.0 },
     bronze = { 0.85, 0.65, 0.35 },
     bronzeDim = { 0.62, 0.48, 0.28 },
-    borderBronze = { 0.76, 0.58, 0.35 },
-    borderBronzeHover = { 0.94, 0.76, 0.44 },
-    borderRing = { 0.66, 0.50, 0.30 },
-    borderRingHover = { 0.88, 0.70, 0.42 },
-    borderRingEmpty = { 0.33, 0.25, 0.16 },
+    borderTint = { 0.86, 0.82, 0.76 },
+    borderTintHover = { 1.0, 0.98, 0.92 },
+    bezelTint = { 0.90, 0.87, 0.82 },
+    bezelTintHover = { 1.0, 0.98, 0.92 },
     text = { 0.94, 0.91, 0.85 },
     muted = { 0.58, 0.55, 0.50 },
-    active = { 0.44, 0.70, 0.42 },
-    idle = { 0.43, 0.46, 0.51 },
-    untracked = { 0.30, 0.25, 0.21 },
-    raid = { 0.79, 0.32, 0.28 },
-    dungeon = { 0.31, 0.54, 0.78 },
-    travel = { 0.83, 0.61, 0.26 },
-    crafting = { 0.29, 0.66, 0.61 },
+    active = { 0.18, 0.62, 0.36 },
+    idle = { 0.36, 0.42, 0.50 },
+    untracked = { 0.32, 0.26, 0.21 },
+    raid = { 0.78, 0.25, 0.24 },
+    dungeon = { 0.24, 0.50, 0.78 },
+    travel = { 0.84, 0.60, 0.20 },
+    crafting = { 0.20, 0.64, 0.58 },
 }
 
 addon.ACTIVITY_KEYS = { "raid", "dungeon", "travel", "crafting" }
