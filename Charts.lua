@@ -10,6 +10,77 @@ local function SetColorWithBoost(tex, rgb, boost, alpha)
     tex:SetColorTexture(r, g, bl, alpha or 1)
 end
 
+local function ApplyPixelSnap(tex)
+    if tex.SetSnapToPixelGrid then
+        tex:SetSnapToPixelGrid(false)
+    end
+    if tex.SetTexelSnappingBias then
+        tex:SetTexelSnappingBias(0)
+    end
+end
+
+-- Crisp 1px 4-edge outset border around any rectangular Texture (zero corner overlap)
+function addon.CreateEdgeBorder(parent, target, rgb, alpha, layer, sublevel)
+    local drawLayer = layer or "ARTWORK"
+    local drawSub = sublevel or 2
+    local c = rgb or addon.COLORS.borderBronze
+    local a = alpha or 0.85
+
+    local top = parent:CreateTexture(nil, drawLayer, nil, drawSub)
+    top:SetHeight(1)
+    top:SetPoint("BOTTOMLEFT", target, "TOPLEFT", -1, 0)
+    top:SetPoint("BOTTOMRIGHT", target, "TOPRIGHT", 1, 0)
+
+    local bottom = parent:CreateTexture(nil, drawLayer, nil, drawSub)
+    bottom:SetHeight(1)
+    bottom:SetPoint("TOPLEFT", target, "BOTTOMLEFT", -1, 0)
+    bottom:SetPoint("TOPRIGHT", target, "BOTTOMRIGHT", 1, 0)
+
+    local left = parent:CreateTexture(nil, drawLayer, nil, drawSub)
+    left:SetWidth(1)
+    left:SetPoint("TOPRIGHT", target, "TOPLEFT", 0, 0)
+    left:SetPoint("BOTTOMRIGHT", target, "BOTTOMLEFT", 0, 0)
+
+    local right = parent:CreateTexture(nil, drawLayer, nil, drawSub)
+    right:SetWidth(1)
+    right:SetPoint("TOPLEFT", target, "TOPRIGHT", 0, 0)
+    right:SetPoint("BOTTOMLEFT", target, "BOTTOMRIGHT", 0, 0)
+
+    local edges = { top, bottom, left, right }
+    for _, edge in ipairs(edges) do
+        ApplyPixelSnap(edge)
+        edge:SetColorTexture(c[1], c[2], c[3], a)
+    end
+
+    local border = {
+        top = top,
+        bottom = bottom,
+        left = left,
+        right = right,
+        edges = edges,
+    }
+
+    function border.SetColor(selfBorder, colorTbl, newAlpha)
+        local col = colorTbl or addon.COLORS.borderBronze
+        local al = newAlpha or a
+        for _, edge in ipairs(selfBorder.edges) do
+            edge:SetColorTexture(col[1], col[2], col[3], al)
+        end
+    end
+
+    function border.SetShown(selfBorder, shown, hideBottom)
+        for _, edge in ipairs(selfBorder.edges) do
+            if hideBottom and edge == selfBorder.bottom then
+                edge:Hide()
+            else
+                edge:SetShown(shown)
+            end
+        end
+    end
+
+    return border
+end
+
 -- ============================================================================
 -- 1. Tufte Part-to-Whole Donut Chart (Native SetVertexOffset Radial Wedges)
 -- ============================================================================
@@ -47,12 +118,20 @@ function addon.CreateDonutChart(parent, opts)
     ringFrame:SetPoint("LEFT", widget, "LEFT", 0, 0)
     ringFrame:EnableMouse(true)
 
+    local borderSegments = {}
     local segments = {}
     for i = 1, maxSegments do
+        local btex = ringFrame:CreateTexture(nil, "BORDER")
+        btex:SetSize(2, 2)
+        btex:SetPoint("CENTER", ringFrame, "CENTER", 0, 0)
+        btex:SetColorTexture(addon.COLORS.borderRing[1], addon.COLORS.borderRing[2], addon.COLORS.borderRing[3], 1.0)
+        btex:Hide()
+        borderSegments[i] = btex
+
         local tex = ringFrame:CreateTexture(nil, "ARTWORK")
         tex:SetSize(2, 2)
         tex:SetPoint("CENTER", ringFrame, "CENTER", 0, 0)
-        tex:SetColorTexture(0.25, 0.22, 0.18, 0.8)
+        tex:SetColorTexture(0.25, 0.22, 0.18, 1.0)
         tex:Hide()
         segments[i] = tex
     end
@@ -80,11 +159,12 @@ function addon.CreateDonutChart(parent, opts)
         hl:Hide()
         row.hl = hl
 
-        local swatch = row:CreateTexture(nil, "ARTWORK")
+        local swatch = row:CreateTexture(nil, "ARTWORK", nil, 0)
         swatch:SetSize(9, 9)
         swatch:SetPoint("LEFT", row, "LEFT", 4, 0)
         swatch:SetColorTexture(0.5, 0.5, 0.5, 1)
         row.swatch = swatch
+        row.swatchBorder = addon.CreateEdgeBorder(row, swatch, addon.COLORS.borderBronze, 0.85, "ARTWORK", 2)
 
         local nameText = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         nameText:SetPoint("LEFT", swatch, "RIGHT", 6, 0)
@@ -103,6 +183,7 @@ function addon.CreateDonutChart(parent, opts)
     end
 
     widget.ringFrame = ringFrame
+    widget.borderSegments = borderSegments
     widget.segments = segments
     widget.legendRows = legendRows
     widget.slices = {}
@@ -133,15 +214,24 @@ function addon.CreateDonutChart(parent, opts)
         widget.hoveredIndex = idx
         for i = 1, maxSegments do
             local seg = segments[i]
+            local bseg = borderSegments[i]
             if seg.sliceIndex and widget.slices[seg.sliceIndex] then
                 local s = widget.slices[seg.sliceIndex]
-                local boost = (idx == seg.sliceIndex) and 0.14 or 0
-                SetColorWithBoost(seg, s.color, boost, 0.96)
+                local isHovered = (idx == seg.sliceIndex)
+                local boost = isHovered and 0.14 or 0
+                SetColorWithBoost(seg, s.color, boost, 1.0)
+                local bc = isHovered and addon.COLORS.borderRingHover or addon.COLORS.borderRing
+                bseg:SetColorTexture(bc[1], bc[2], bc[3], 1.0)
             end
         end
         for i, row in ipairs(legendRows) do
             if row:IsShown() then
-                row.hl:SetShown(idx == i)
+                local isHovered = (idx == i)
+                row.hl:SetShown(isHovered)
+                if row.swatchBorder then
+                    local bc = isHovered and addon.COLORS.borderBronzeHover or addon.COLORS.borderBronze
+                    row.swatchBorder:SetColor(bc, isHovered and 1.0 or 0.85)
+                end
             end
         end
     end
@@ -220,17 +310,28 @@ function addon.CreateDonutChart(parent, opts)
         for i = 1, maxSegments do
             segments[i].sliceIndex = nil
             segments[i]:Hide()
+            borderSegments[i]:Hide()
         end
 
+        local ringPad = 1.25
+        local bInnerR = math.max(2, innerR - ringPad)
+        local bOuterR = outerR + ringPad
+
         if total <= 0 then
-            -- Render subtle empty ring track
+            -- Render subtle empty ring track with muted bronze inner/outer borders
             local step = TWO_PI / maxSegments
+            local emptyBorder = addon.COLORS.borderRingEmpty
             for i = 1, maxSegments do
                 local a0 = (i - 1) * step
                 local a1 = (i * step) + 0.005
+                local bseg = borderSegments[i]
+                PositionWedge(bseg, bInnerR, bOuterR, a0, a1)
+                bseg:SetColorTexture(emptyBorder[1], emptyBorder[2], emptyBorder[3], 1.0)
+                bseg:Show()
+
                 local seg = segments[i]
                 PositionWedge(seg, innerR, outerR, a0, a1)
-                seg:SetColorTexture(0.18, 0.15, 0.12, 0.72)
+                seg:SetColorTexture(0.14, 0.12, 0.10, 1.0)
                 seg:Show()
             end
             centerPrimary:SetText("--")
@@ -239,6 +340,8 @@ function addon.CreateDonutChart(parent, opts)
                 local s = rawSlices and rawSlices[i]
                 if s then
                     row.swatch:SetColorTexture(s.color[1], s.color[2], s.color[3], 0.65)
+                    row.swatchBorder:SetColor(addon.COLORS.borderBronze, 0.50)
+                    row.swatchBorder:SetShown(true)
                     row.nameText:SetText(s.label)
                     row.valText:SetText("0m")
                     row.hl:Hide()
@@ -257,18 +360,23 @@ function addon.CreateDonutChart(parent, opts)
             end
         end
 
-        local gapRad = (#activeSlices > 1) and 0.022 or 0
+        local gapRad = (#activeSlices > 1) and 0.032 or 0
         local cursor = 0
         local segIdx = 1
+        local ringColor = addon.COLORS.borderRing
 
         for idx, s in ipairs(activeSlices) do
             local frac = s.value / total
             local span = frac * TWO_PI
             local startA = cursor + (gapRad * 0.5)
             local endA = cursor + span - (gapRad * 0.5)
+            local borderStartA = cursor
+            local borderEndA = cursor + span
             if endA <= startA then
                 startA = cursor
                 endA = cursor + math.max(span, 0.03)
+                borderStartA = startA
+                borderEndA = endA
             end
             local sliceEntry = {
                 key = s.key,
@@ -290,10 +398,18 @@ function addon.CreateDonutChart(parent, opts)
             end
 
             local subStep = (endA - startA) / segCount
+            local borderStep = (borderEndA - borderStartA) / segCount
             for j = 1, segCount do
                 if segIdx > maxSegments then
                     break
                 end
+                local ba0 = borderStartA + ((j - 1) * borderStep)
+                local ba1 = borderStartA + (j * borderStep) + 0.005
+                local bseg = borderSegments[segIdx]
+                PositionWedge(bseg, bInnerR, bOuterR, ba0, ba1)
+                bseg:SetColorTexture(ringColor[1], ringColor[2], ringColor[3], 1.0)
+                bseg:Show()
+
                 local a0 = startA + ((j - 1) * subStep)
                 local a1 = startA + (j * subStep)
                 if j < segCount then
@@ -301,7 +417,7 @@ function addon.CreateDonutChart(parent, opts)
                 end
                 local seg = segments[segIdx]
                 PositionWedge(seg, innerR, outerR, a0, a1)
-                SetColorWithBoost(seg, s.color, 0, 0.96)
+                SetColorWithBoost(seg, s.color, 0, 1.0)
                 seg.sliceIndex = idx
                 seg:Show()
                 segIdx = segIdx + 1
@@ -317,6 +433,8 @@ function addon.CreateDonutChart(parent, opts)
             local s = self.slices[i]
             if s then
                 row.swatch:SetColorTexture(s.color[1], s.color[2], s.color[3], 1)
+                row.swatchBorder:SetColor(addon.COLORS.borderBronze, 0.85)
+                row.swatchBorder:SetShown(true)
                 row.nameText:SetText(s.label)
                 row.valText:SetText(string.format("%s (%s)", addon.FormatHoursCompact(s.value), s.pctText))
                 row.hl:Hide()
@@ -386,19 +504,22 @@ function addon.CreateHorizontalBarChart(parent, opts)
         label:SetJustifyH("LEFT")
         row.label = label
 
-        local track = row:CreateTexture(nil, "BORDER")
+        local track = row:CreateTexture(nil, "BORDER", nil, 0)
         track:SetSize(barAreaW, barHeight)
         track:SetPoint("LEFT", row, "LEFT", barAreaLeft, 0)
         track:SetColorTexture(0.10, 0.08, 0.06, 0.65)
         row.track = track
+        row.trackBorder = addon.CreateEdgeBorder(row, track, addon.COLORS.borderBronze, 0.36, "ARTWORK", 1)
 
-        local fill = row:CreateTexture(nil, "ARTWORK")
+        local fill = row:CreateTexture(nil, "ARTWORK", nil, 0)
         fill:SetHeight(barHeight)
         fill:SetPoint("LEFT", track, "LEFT", 0, 0)
         fill:SetWidth(1)
         fill:SetColorTexture(0.5, 0.5, 0.5, 0.95)
         fill:Hide()
         row.fill = fill
+        row.fillBorder = addon.CreateEdgeBorder(row, fill, addon.COLORS.borderBronze, 0.88, "ARTWORK", 2)
+        row.fillBorder:SetShown(false)
 
         local valText = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         valText:SetPoint("RIGHT", row, "RIGHT", -2, 0)
@@ -415,6 +536,7 @@ function addon.CreateHorizontalBarChart(parent, opts)
             selfBtn.hl:Show()
             if item.value > 0 then
                 SetColorWithBoost(selfBtn.fill, item.color, 0.12, 1.0)
+                selfBtn.fillBorder:SetColor(addon.COLORS.borderBronzeHover, 1.0)
             end
             GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
             local c = item.color or addon.COLORS.gold
@@ -434,6 +556,7 @@ function addon.CreateHorizontalBarChart(parent, opts)
             local item = selfBtn.itemData
             if item and item.value > 0 then
                 SetColorWithBoost(selfBtn.fill, item.color, 0, 0.95)
+                selfBtn.fillBorder:SetColor(addon.COLORS.borderBronze, 0.88)
             end
             GameTooltip:Hide()
         end)
@@ -490,8 +613,11 @@ function addon.CreateHorizontalBarChart(parent, opts)
                     row.fill:SetWidth(math.max(2, barAreaW * frac))
                     SetColorWithBoost(row.fill, item.color, 0, 0.95)
                     row.fill:Show()
+                    row.fillBorder:SetColor(addon.COLORS.borderBronze, 0.88)
+                    row.fillBorder:SetShown(true)
                 else
                     row.fill:Hide()
+                    row.fillBorder:SetShown(false)
                 end
                 row:Show()
             else
@@ -539,19 +665,23 @@ function addon.CreateDailySparkbars(parent, opts)
         hl:Hide()
         col.hl = hl
 
-        local activeBar = col:CreateTexture(nil, "ARTWORK")
+        local activeBar = col:CreateTexture(nil, "ARTWORK", nil, 0)
         activeBar:SetWidth(barW)
         activeBar:SetPoint("BOTTOM", col, "BOTTOM", 0, 19)
         SetColorWithBoost(activeBar, addon.COLORS.active, 0, 0.95)
         activeBar:Hide()
         col.activeBar = activeBar
+        col.activeBorder = addon.CreateEdgeBorder(col, activeBar, addon.COLORS.borderBronze, 0.88, "ARTWORK", 2)
+        col.activeBorder:SetShown(false)
 
-        local idleBar = col:CreateTexture(nil, "ARTWORK")
+        local idleBar = col:CreateTexture(nil, "ARTWORK", nil, 0)
         idleBar:SetWidth(barW)
-        idleBar:SetPoint("BOTTOM", activeBar, "TOP", 0, 0)
+        idleBar:SetPoint("BOTTOM", activeBar, "TOP", 0, 1)
         SetColorWithBoost(idleBar, addon.COLORS.idle, 0, 0.92)
         idleBar:Hide()
         col.idleBar = idleBar
+        col.idleBorder = addon.CreateEdgeBorder(col, idleBar, addon.COLORS.borderBronze, 0.88, "ARTWORK", 2)
+        col.idleBorder:SetShown(false)
 
         local topLabel = col:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         topLabel:SetPoint("BOTTOM", col, "BOTTOM", 0, 22)
@@ -570,6 +700,14 @@ function addon.CreateDailySparkbars(parent, opts)
                 return
             end
             selfBtn.hl:Show()
+            if selfBtn.activeBar:IsShown() then
+                SetColorWithBoost(selfBtn.activeBar, addon.COLORS.active, 0.10, 1.0)
+                selfBtn.activeBorder:SetColor(addon.COLORS.borderBronzeHover, 1.0)
+            end
+            if selfBtn.idleBar:IsShown() then
+                SetColorWithBoost(selfBtn.idleBar, addon.COLORS.idle, 0.10, 1.0)
+                selfBtn.idleBorder:SetColor(addon.COLORS.borderBronzeHover, 1.0)
+            end
             GameTooltip:SetOwner(selfBtn, "ANCHOR_TOP")
             GameTooltip:AddLine(string.format("%s (%s)", d.weekday, d.dateKey), 1.0, 0.82, 0.0)
             GameTooltip:AddLine("Total: " .. addon.FormatDuration(d.total), 1.0, 1.0, 1.0)
@@ -588,6 +726,14 @@ function addon.CreateDailySparkbars(parent, opts)
 
         col:SetScript("OnLeave", function(selfBtn)
             selfBtn.hl:Hide()
+            if selfBtn.activeBar:IsShown() then
+                SetColorWithBoost(selfBtn.activeBar, addon.COLORS.active, 0, 0.95)
+                selfBtn.activeBorder:SetColor(addon.COLORS.borderBronze, 0.88)
+            end
+            if selfBtn.idleBar:IsShown() then
+                SetColorWithBoost(selfBtn.idleBar, addon.COLORS.idle, 0, 0.92)
+                selfBtn.idleBorder:SetColor(addon.COLORS.borderBronze, 0.88)
+            end
             GameTooltip:Hide()
         end)
 
@@ -619,28 +765,37 @@ function addon.CreateDailySparkbars(parent, opts)
 
                     if activePx > 0 then
                         col.activeBar:SetHeight(activePx)
+                        SetColorWithBoost(col.activeBar, addon.COLORS.active, 0, 0.95)
                         col.activeBar:Show()
+                        col.activeBorder:SetColor(addon.COLORS.borderBronze, 0.88)
+                        col.activeBorder:SetShown(true)
                     else
                         col.activeBar:Hide()
+                        col.activeBorder:SetShown(false)
                     end
 
                     if idlePx > 0 then
                         col.idleBar:ClearAllPoints()
                         if activePx > 0 then
-                            col.idleBar:SetPoint("BOTTOM", col.activeBar, "TOP", 0, 0)
+                            col.idleBar:SetPoint("BOTTOM", col.activeBar, "TOP", 0, 1)
                         else
                             col.idleBar:SetPoint("BOTTOM", col, "BOTTOM", 0, 19)
                         end
                         col.idleBar:SetHeight(idlePx)
+                        SetColorWithBoost(col.idleBar, addon.COLORS.idle, 0, 0.92)
                         col.idleBar:Show()
+                        col.idleBorder:SetColor(addon.COLORS.borderBronze, 0.88)
+                        col.idleBorder:SetShown(true, activePx > 0)
                     else
                         col.idleBar:Hide()
+                        col.idleBorder:SetShown(false)
                     end
 
                     -- Direct Tufte annotation on peak day (and Today if distinct & non-zero)
                     if i == peakIdx or (i == colCount and d.total > 0) then
+                        local topAnchor = (idlePx > 0) and col.idleBar or col.activeBar
                         col.topLabel:ClearAllPoints()
-                        col.topLabel:SetPoint("BOTTOM", col, "BOTTOM", 0, 19 + totalPx + 2)
+                        col.topLabel:SetPoint("BOTTOM", topAnchor, "TOP", 0, 3)
                         col.topLabel:SetText(addon.FormatHoursCompact(d.total))
                         col.topLabel:Show()
                     else
@@ -648,12 +803,16 @@ function addon.CreateDailySparkbars(parent, opts)
                     end
                 else
                     col.activeBar:Hide()
+                    col.activeBorder:SetShown(false)
                     col.idleBar:Hide()
+                    col.idleBorder:SetShown(false)
                     col.topLabel:Hide()
                 end
             else
                 col.activeBar:Hide()
+                col.activeBorder:SetShown(false)
                 col.idleBar:Hide()
+                col.idleBorder:SetShown(false)
                 col.topLabel:Hide()
             end
         end

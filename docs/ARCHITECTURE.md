@@ -15,7 +15,7 @@ Account-wide playtime and activity analytics addon for World of Warcraft Forever
 | 1 | `Config.lua` | Palette constants, category metadata, Kit 1 secret-value/safe-type guards, duration/percent formatters. |
 | 2 | `Database.lua` | `PlayTimeStatsDB` schema initialization (`schemaVersion = 1`), character factory mutators, 14-day rolling daily-history pruning, account/character projections. |
 | 3 | `Tracker.lua` | 1-second `C_Timer.NewTicker` activity accumulator, passive `TIME_PLAYED_MSG` listener, soft-idle and overlapping activity detection, full pause in battlegrounds/arenas. |
-| 4 | `Charts.lua` | Native Tufte FrameXML chart widgets: `CreateDonutChart` (90-segment `SetVertexOffset` radial ring), `CreateHorizontalBarChart` (zero-baseline ranked bars), and `CreateDailySparkbars` (7-day stacked columns). |
+| 4 | `Charts.lua` | Native Tufte FrameXML chart widgets and `CreateEdgeBorder` 1px bronze-gold trim helper: `CreateDonutChart` (90-segment `SetVertexOffset` radial ring with matched `BORDER` rim/slice outlines), `CreateHorizontalBarChart` (zero-baseline ranked bars), and `CreateDailySparkbars` (7-day stacked columns). |
 | 5 | `TestFixtures.lua` | Read-only 6-character showcase dataset toggled by `/pts test` without mutating `PlayTimeStatsDB`. |
 | 6 | `UI.lua` | `PlayTimeStatsFrame` (`ButtonFrameTemplate`) with Account Overview (`FauxScrollFrameTemplate` list + inline proportional bars) and Character Detail sub-page drill-down. |
 | 7 | `Minimap.lua` | Kit 3 scale-aware minimap button (`MINIMAP_SHAPES`, `EditMode.Exit`, disabled desaturation) and `PlayTimeStats_OnAddonCompartmentClick`. |

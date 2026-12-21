@@ -190,10 +190,13 @@ local function UpdateCharacterListScroll()
             if m.totalPlayed > 0 then
                 local frac = math.min(1, m.totalPlayed / maxPlayed)
                 row.barFill:SetWidth(math.max(2, barMaxW * frac))
-                row.barFill:SetColorTexture(cr, cg, cb, 0.78)
+                row.barFill:SetColorTexture(cr, cg, cb, 0.85)
                 row.barFill:Show()
+                row.barFillBorder:SetColor(addon.COLORS.borderBronze, 0.85)
+                row.barFillBorder:SetShown(true)
             else
                 row.barFill:Hide()
+                row.barFillBorder:SetShown(false)
             end
 
             row.playedText:SetText(addon.FormatDuration(m.totalPlayed))
@@ -448,17 +451,20 @@ local function BuildOverviewPage(parent)
         lvlText:SetJustifyH("CENTER")
         row.lvlText = lvlText
 
-        local barTrack = row:CreateTexture(nil, "BORDER")
+        local barTrack = row:CreateTexture(nil, "BORDER", nil, 0)
         barTrack:SetSize(184, 10)
         barTrack:SetPoint("LEFT", row, "LEFT", 204, 0)
         barTrack:SetColorTexture(0.11, 0.09, 0.07, 0.72)
         row.barTrack = barTrack
+        row.barTrackBorder = addon.CreateEdgeBorder(row, barTrack, addon.COLORS.borderBronze, 0.36, "ARTWORK", 1)
 
-        local barFill = row:CreateTexture(nil, "ARTWORK")
+        local barFill = row:CreateTexture(nil, "ARTWORK", nil, 0)
         barFill:SetHeight(10)
         barFill:SetPoint("LEFT", barTrack, "LEFT", 0, 0)
         barFill:SetWidth(2)
         row.barFill = barFill
+        row.barFillBorder = addon.CreateEdgeBorder(row, barFill, addon.COLORS.borderBronze, 0.85, "ARTWORK", 2)
+        row.barFillBorder:SetShown(false)
 
         local playedText = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         playedText:SetPoint("LEFT", row, "LEFT", 398, 0)
@@ -486,6 +492,9 @@ local function BuildOverviewPage(parent)
             if not m then
                 return
             end
+            if selfBtn.barFill:IsShown() then
+                selfBtn.barFillBorder:SetColor(addon.COLORS.borderBronzeHover, 1.0)
+            end
             GameTooltip:SetOwner(selfBtn, "ANCHOR_RIGHT")
             local cr, cg, cb = addon.GetClassColor(m.classFile)
             GameTooltip:AddLine(string.format("%s - %s", m.name, m.realm), cr, cg, cb)
@@ -497,7 +506,10 @@ local function BuildOverviewPage(parent)
             GameTooltip:Show()
         end)
 
-        row:SetScript("OnLeave", function()
+        row:SetScript("OnLeave", function(selfBtn)
+            if selfBtn.barFill:IsShown() then
+                selfBtn.barFillBorder:SetColor(addon.COLORS.borderBronze, 0.85)
+            end
             GameTooltip:Hide()
         end)
 
@@ -634,22 +646,24 @@ local function BuildDetailPage(parent)
     dailyTitle:SetText("Last 7 Days Playtime")
 
     -- Inline mini swatch legend (Tufte direct key)
-    local idleSwatch = dailyWell:CreateTexture(nil, "ARTWORK")
+    local idleSwatch = dailyWell:CreateTexture(nil, "ARTWORK", nil, 0)
     idleSwatch:SetSize(8, 8)
     idleSwatch:SetPoint("TOPRIGHT", dailyWell, "TOPRIGHT", -242, -12)
     idleSwatch:SetColorTexture(addon.COLORS.idle[1], addon.COLORS.idle[2], addon.COLORS.idle[3], 1)
+    addon.CreateEdgeBorder(dailyWell, idleSwatch, addon.COLORS.borderBronze, 0.85, "ARTWORK", 2)
 
     local idleLbl = dailyWell:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    idleLbl:SetPoint("LEFT", idleSwatch, "RIGHT", 4, 0)
+    idleLbl:SetPoint("LEFT", idleSwatch, "RIGHT", 5, 0)
     idleLbl:SetText("Idle")
 
-    local activeSwatch = dailyWell:CreateTexture(nil, "ARTWORK")
+    local activeSwatch = dailyWell:CreateTexture(nil, "ARTWORK", nil, 0)
     activeSwatch:SetSize(8, 8)
     activeSwatch:SetPoint("RIGHT", idleSwatch, "LEFT", -46, 0)
     activeSwatch:SetColorTexture(addon.COLORS.active[1], addon.COLORS.active[2], addon.COLORS.active[3], 1)
+    addon.CreateEdgeBorder(dailyWell, activeSwatch, addon.COLORS.borderBronze, 0.85, "ARTWORK", 2)
 
     local activeLbl = dailyWell:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    activeLbl:SetPoint("LEFT", activeSwatch, "RIGHT", 4, 0)
+    activeLbl:SetPoint("LEFT", activeSwatch, "RIGHT", 5, 0)
     activeLbl:SetText("Active")
 
     local sparkbars = addon.CreateDailySparkbars(dailyWell, {
