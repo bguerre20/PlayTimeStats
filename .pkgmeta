@@ -1,0 +1,19 @@
+package-as: PlayTimeStats
+enable-toc-creation: no
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - .git
+  - .github
+  - .gitignore
+  - .luacheckrc
+  - .pkgmeta
+  - .tools
+  - AGENTS.md
+  - deploy.ps1
+  - docs
+  - lint-report.txt
+  - lint.ps1

@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: PlayTimeStats
+## Notes: Account-wide playtime and activity analytics with Classic Forever charts.
+## Author: Bryan
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\PlayTimeStats\Media\Icon
+## SavedVariables: PlayTimeStatsDB
+## AddonCompartmentFunc: PlayTimeStats_OnAddonCompartmentClick
+
+Config.lua
+Database.lua
+Tracker.lua
+Charts.lua
+TestFixtures.lua
+UI.lua
+Minimap.lua
+Options.lua
+Core.lua

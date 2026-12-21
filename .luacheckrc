@@ -1,0 +1,71 @@
+std = "lua51"
+codes = true
+unused_args = true
+max_line_length = 140
+
+exclude_files = {
+    "Libs/**",
+    ".tools/**",
+}
+
+globals = {
+    "PlayTimeStatsDB",
+    "PlayTimeStats_OnAddonCompartmentClick",
+    "SLASH_PLAYTIMESTATS1",
+    "SLASH_PLAYTIMESTATS2",
+    "SlashCmdList",
+    "StaticPopupDialogs",
+}
+
+read_globals = {
+    "ButtonFrameTemplate_HideAttic",
+    "C_AddOns",
+    "C_Texture",
+    "C_Timer",
+    "C_TradeSkillUI",
+    "CreateFrame",
+    "DEFAULT_CHAT_FRAME",
+    "EventRegistry",
+    "FauxScrollFrame_GetOffset",
+    "FauxScrollFrame_OnVerticalScroll",
+    "FauxScrollFrame_Update",
+    "GameTooltip",
+    "GetAddOnMetadata",
+    "GetCursorPosition",
+    "GetInstanceInfo",
+    "GetMinimapShape",
+    "GetNormalizedRealmName",
+    "GetRealmName",
+    "GetTime",
+    "GetUnitSpeed",
+    "InCombatLockdown",
+    "InterfaceOptionsFrame_OpenToCategory",
+    "InterfaceOptions_AddCategory",
+    "IsInInstance",
+    "IsMounted",
+    "IsShiftKeyDown",
+    "Minimap",
+    "MinimapCluster",
+    "PlaySound",
+    "RAID_CLASS_COLORS",
+    "RequestTimePlayed",
+    "SOUNDKIT",
+    "SetPortraitToTexture",
+    "Settings",
+    "StaticPopup_Show",
+    "UIParent",
+    "UISpecialFrames",
+    "UnitAffectingCombat",
+    "UnitClass",
+    "UnitIsAFK",
+    "UnitLevel",
+    "UnitName",
+    "UnitOnTaxi",
+    "canaccesstable",
+    "date",
+    "hooksecurefunc",
+    "issecrettable",
+    "issecretvalue",
+    "time",
+    "wipe",
+}
