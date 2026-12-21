@@ -27,10 +27,10 @@ Account-wide playtime and activity analytics addon for World of Warcraft Forever
 
 ## Two-Tier Data & Tufte Visualization Model
 
-1. **Tier 1 — Engagement (Mutually Exclusive, sums to 100%):**
+1. **Tier 1: Engagement (Mutually Exclusive, sums to 100%):**
    - `active` vs. `idle` (plus optional `untracked` pre-addon `/played` when `includeUntrackedInCharts` is enabled).
    - Rendered with part-to-whole **Donut Charts** (`Charts.lua`) so angular area strictly equals proportional share (lie factor = 1.0).
-2. **Tier 2 — Activity Breakdown (10 Independent Counters):**
+2. **Tier 2: Activity Breakdown (10 Independent Counters):**
    - `combat`, `raid`, `dungeon`, `grouped`, `solo`, `rested` (City / Rested), `travel`, `crafting`, `auction` (Auctioning), and `dead` (Dead / Corpse) accrue alongside `active` / `idle`.
    - Rendered with a scrollable zero-baseline **Damage-Meter Bar Chart** (`Charts.lua`, `FauxScrollFrameTemplate`) showing top 4 rows on Overview and top 5 on Character Detail, scaled honestly across all 10 categories (`20%`/`40%`/`60%`/`80%`/`100%`).
 

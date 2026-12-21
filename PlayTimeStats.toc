@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: PlayTimeStats
-## Notes: Account-wide playtime and activity analytics with Classic Forever charts.
+## Notes: Tracks account-wide /played totals, Active vs. Idle time, and activity breakdowns across your characters.
 ## Author: Bryan
-## Version: 0.1.0
+## Version: @project-version@
 ## IconTexture: Interface\AddOns\PlayTimeStats\Media\Icon
 ## SavedVariables: PlayTimeStatsDB
 ## AddonCompartmentFunc: PlayTimeStats_OnAddonCompartmentClick

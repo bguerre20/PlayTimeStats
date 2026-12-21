@@ -11,8 +11,13 @@ ignore:
   - .gitignore
   - .luacheckrc
   - .pkgmeta
+  - .vscode
+  - .gemini
+  - .agents
   - .tools
   - AGENTS.md
+  - Art
+  - deploy.bat
   - deploy.ps1
   - docs
   - lint-report.txt
