@@ -1,6 +1,6 @@
 # PlayTimeStats
 
-## Unreleased
+## v1.0.0 (2026-12-21)
 - Added the PlayTimeStats window (`/pts`) with an Account Overview and per-character detail pages.
 - Added automatic `/played` syncing on login and manual `/pts sync` support across all characters on the account.
 - Added Active vs. Idle tracking with configurable soft-idle timeouts (`60s`, `2m`, `3m`, `5m`, or `AFK Only`).

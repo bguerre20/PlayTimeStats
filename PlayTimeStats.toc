@@ -6,6 +6,7 @@
 ## IconTexture: Interface\AddOns\PlayTimeStats\Media\Icon
 ## SavedVariables: PlayTimeStatsDB
 ## AddonCompartmentFunc: PlayTimeStats_OnAddonCompartmentClick
+## X-Curse-Project-ID: 1893052
 
 Config.lua
 Database.lua
