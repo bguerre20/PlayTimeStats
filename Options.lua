@@ -168,7 +168,8 @@ function addon.InitOptions()
     subtitle:SetJustifyH("LEFT")
     subtitle:SetTextColor(0.80, 0.76, 0.68)
     subtitle:SetText(
-        "Tracks account-wide /played totals, Active vs. Idle split, and overlapping Raid, Dungeon, Travel, and Crafting time."
+        "Tracks account-wide /played totals, Active vs. Idle split, and 10 activity categories "
+        .. "(Combat, Raid, Dungeon, Solo/Grouped, City, Travel, Crafting, Auctioning, Dead)."
     )
 
     checkboxes.enabled = CreateOptionCheckbox(

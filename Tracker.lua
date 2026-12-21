@@ -4,6 +4,7 @@ local trackerFrame = CreateFrame("Frame")
 local ticker
 local isRestrictedPvP = false
 local isTradeSkillOpen = false
+local isAuctionOpen = false
 local craftGraceUntil = 0
 local lastActivityTime = 0
 local moveRunSeconds = 0
@@ -61,6 +62,20 @@ function addon.RequestPlayedNow(isManual)
     return false
 end
 
+local function IsAuctionHouseVisible()
+    if AuctionHouseFrame and AuctionHouseFrame.IsShown then
+        if addon.SafeBool(addon.SafeCall(AuctionHouseFrame.IsShown, AuctionHouseFrame), false) then
+            return true
+        end
+    end
+    if AuctionFrame and AuctionFrame.IsShown then
+        if addon.SafeBool(addon.SafeCall(AuctionFrame.IsShown, AuctionFrame), false) then
+            return true
+        end
+    end
+    return isAuctionOpen
+end
+
 local function OnSecondTick()
     if not addon.settings or addon.settings.enabled == false then
         return
@@ -76,6 +91,11 @@ local function OnSecondTick()
     local onTaxi = addon.SafeBool(addon.SafeCall(UnitOnTaxi, "player"), false)
     local mounted = addon.SafeBool(addon.SafeCall(IsMounted), false)
     local isAFK = addon.SafeBool(addon.SafeCall(UnitIsAFK, "player"), false)
+    local isResting = addon.SafeBool(addon.SafeCall(IsResting), false)
+    local isDead = addon.SafeBool(addon.SafeCall(UnitIsDeadOrGhost, "player"), false)
+    local inGroup = addon.SafeBool(addon.SafeCall(IsInGroup), false)
+        or addon.SafeBool(addon.SafeCall(IsInRaid), false)
+    local isAuction = IsAuctionHouseVisible()
 
     local tradeReady = isTradeSkillOpen
     if not tradeReady and C_TradeSkillUI and C_TradeSkillUI.IsTradeSkillReady then
@@ -103,10 +123,16 @@ local function OnSecondTick()
     local isDungeon = inInstance and (instanceType == "party")
 
     addon.AddActivityTick(1, isActive, {
+        combat = inCombat,
         raid = isRaid,
         dungeon = isDungeon,
+        grouped = inGroup,
+        solo = not inGroup,
+        rested = isResting,
         travel = isTravel,
         crafting = isCrafting,
+        auction = isAuction,
+        dead = isDead,
     })
 
     sessionSeconds = sessionSeconds + 1
@@ -118,6 +144,8 @@ end
 
 local function OnTrackerEvent(_, event, arg1, arg2)
     if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
+        isAuctionOpen = false
+        isTradeSkillOpen = false
         RefreshInstanceRestrictions()
         addon.UpdateCurrentCharacterMeta()
         TouchActivity()
@@ -182,6 +210,11 @@ local function OnTrackerEvent(_, event, arg1, arg2)
     elseif event == "TRADE_SKILL_CLOSE" then
         isTradeSkillOpen = false
         craftGraceUntil = GetTime() + 1.0
+    elseif event == "AUCTION_HOUSE_SHOW" then
+        isAuctionOpen = true
+        TouchActivity()
+    elseif event == "AUCTION_HOUSE_CLOSED" then
+        isAuctionOpen = false
     elseif event == "UNIT_SPELLCAST_START"
         or event == "UNIT_SPELLCAST_SUCCEEDED"
         or event == "UNIT_SPELLCAST_CHANNEL_START"
@@ -202,7 +235,6 @@ local function OnTrackerEvent(_, event, arg1, arg2)
         or event == "QUEST_ACCEPTED"
         or event == "QUEST_TURNED_IN"
         or event == "MAIL_SHOW"
-        or event == "AUCTION_HOUSE_SHOW"
         or event == "BANKFRAME_OPENED"
     then
         TouchActivity()
@@ -233,6 +265,7 @@ function addon.InitTracker()
         "QUEST_TURNED_IN",
         "MAIL_SHOW",
         "AUCTION_HOUSE_SHOW",
+        "AUCTION_HOUSE_CLOSED",
         "BANKFRAME_OPENED",
     }
     for _, ev in ipairs(events) do

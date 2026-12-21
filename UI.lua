@@ -349,13 +349,15 @@ local function BuildOverviewPage(parent)
 
     local barNote = barWell:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     barNote:SetPoint("TOPRIGHT", barWell, "TOPRIGHT", -10, -9)
-    barNote:SetText("Overlaps allowed")
+    barNote:SetText("Scroll for all 10")
 
     local accountBars = addon.CreateHorizontalBarChart(barWell, {
         width = 322,
-        maxRows = 4,
+        visibleRows = 4,
         rowHeight = 29,
         barHeight = 22,
+        scrollable = true,
+        scrollName = "PlayTimeStatsOverviewBarsScrollFrame",
     })
     accountBars:SetPoint("TOPLEFT", barWell, "TOPLEFT", 10, -28)
     page.accountBars = accountBars
@@ -630,15 +632,17 @@ local function BuildDetailPage(parent)
 
     local barNote = barWell:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     barNote:SetPoint("TOPRIGHT", barWell, "TOPRIGHT", -10, -9)
-    barNote:SetText("Overlaps allowed")
+    barNote:SetText("Scroll for all 10")
 
     local detailBars = addon.CreateHorizontalBarChart(barWell, {
         width = 322,
-        maxRows = 4,
-        rowHeight = 34,
-        barHeight = 24,
+        visibleRows = 5,
+        rowHeight = 28,
+        barHeight = 22,
+        scrollable = true,
+        scrollName = "PlayTimeStatsDetailBarsScrollFrame",
     })
-    detailBars:SetPoint("TOPLEFT", barWell, "TOPLEFT", 10, -32)
+    detailBars:SetPoint("TOPLEFT", barWell, "TOPLEFT", 10, -28)
     page.detailBars = detailBars
 
     -- 3. Bottom 7-Day Activity Strip (y = -264, height 172)

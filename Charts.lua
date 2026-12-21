@@ -517,21 +517,25 @@ end
 function addon.CreateHorizontalBarChart(parent, opts)
     opts = opts or {}
     local totalWidth = opts.width or 322
-    local maxRows = opts.maxRows or 4
+    local visibleRows = opts.visibleRows or opts.maxRows or 4
     local rowHeight = opts.rowHeight or 29
     local barHeight = opts.barHeight or 22
+    local scrollable = opts.scrollable == true
+    local scrollName = opts.scrollName
+    local scrollGutter = scrollable and 24 or 0
+    local barOuterW = math.max(90, totalWidth - scrollGutter)
     local barInset = 3
     local barAreaLeft = barInset
-    local barAreaW = math.max(80, totalWidth - (barInset * 2))
+    local barAreaW = math.max(80, barOuterW - (barInset * 2))
 
-    local chartHeight = (maxRows * rowHeight) + 18
+    local barBodyH = visibleRows * rowHeight
+    local chartHeight = barBodyH + 18
     local widget = CreateFrame("Frame", nil, parent)
     widget:SetSize(totalWidth, chartHeight)
 
     -- Faint vertical reference ticks (0%, 50%, 100% of honest zero-baseline scale)
     local guideFracs = { 0, 0.5, 1.0 }
     local tickLabels = {}
-    local barBodyH = maxRows * rowHeight
 
     for i, frac in ipairs(guideFracs) do
         local xOff = barAreaLeft + (barAreaW * frac)
@@ -556,14 +560,87 @@ function addon.CreateHorizontalBarChart(parent, opts)
         tickLabels[i] = tick
     end
 
+    local currentItems = {}
+    local currentDenom = 0
+    local currentScaleCapPct = 100
     local rows = {}
-    for i = 1, maxRows do
+    local scrollFrame
+
+    local function RenderVisibleRows()
+        local totalCount = #currentItems
+        local offset = 0
+        if scrollFrame then
+            FauxScrollFrame_Update(scrollFrame, totalCount, visibleRows, rowHeight)
+            offset = FauxScrollFrame_GetOffset(scrollFrame)
+        end
+
+        for i = 1, visibleRows do
+            local row = rows[i]
+            local item = currentItems[offset + i]
+            if item then
+                local pct = (currentDenom > 0) and ((item.value / currentDenom) * 100) or 0
+                local pctText = addon.FormatPercent(item.value, currentDenom)
+                item.pctText = pctText
+                row.itemData = item
+                row.label:SetText(item.label)
+                row.valText:SetText(string.format("%s · %s", addon.FormatHoursCompact(item.value), pctText))
+                row.border:SetTint(addon.COLORS.borderTint, 1.0)
+                row.hoverSheen:Hide()
+
+                if item.value > 0 and currentDenom > 0 then
+                    local frac = math.min(1, pct / currentScaleCapPct)
+                    row.fill:SetWidth(math.max(4, barAreaW * frac))
+                    SetVertexColorWithBoost(row.fill, item.color, 0, 0.95)
+                    row.fill:Show()
+                    row.fillCap:SetShown(frac < 0.99)
+                else
+                    row.fill:Hide()
+                    row.fillCap:Hide()
+                end
+                row:Show()
+            else
+                row.itemData = nil
+                row:Hide()
+            end
+        end
+    end
+
+    local function OnBarMouseWheel(_, delta)
+        if not scrollFrame then
+            return
+        end
+        local sb = scrollFrame.ScrollBar or (scrollName and _G[scrollName .. "ScrollBar"])
+        if not sb or not sb:IsShown() then
+            return
+        end
+        local minVal, maxVal = sb:GetMinMaxValues()
+        local cur = sb:GetValue() or 0
+        local nextVal = math.max(minVal or 0, math.min(maxVal or 0, cur - (delta * rowHeight)))
+        sb:SetValue(nextVal)
+    end
+
+    if scrollable then
+        scrollFrame = CreateFrame("ScrollFrame", scrollName, widget, "FauxScrollFrameTemplate")
+        scrollFrame:SetPoint("TOPLEFT", widget, "TOPLEFT", 0, 0)
+        scrollFrame:SetPoint("TOPRIGHT", widget, "TOPRIGHT", -scrollGutter, 0)
+        scrollFrame:SetHeight(barBodyH)
+        scrollFrame:SetScript("OnVerticalScroll", function(selfScroll, offset)
+            FauxScrollFrame_OnVerticalScroll(selfScroll, offset, rowHeight, RenderVisibleRows)
+        end)
+        widget.scrollFrame = scrollFrame
+    end
+
+    for i = 1, visibleRows do
         local row = CreateFrame("Button", nil, widget)
-        row:SetSize(totalWidth, rowHeight)
+        row:SetSize(barOuterW, rowHeight)
         row:SetPoint("TOPLEFT", widget, "TOPLEFT", 0, -((i - 1) * rowHeight))
+        if scrollable then
+            row:EnableMouseWheel(true)
+            row:SetScript("OnMouseWheel", OnBarMouseWheel)
+        end
 
         local barBox = CreateFrame("Frame", nil, row)
-        barBox:SetSize(totalWidth, barHeight)
+        barBox:SetSize(barOuterW, barHeight)
         barBox:SetPoint("CENTER", row, "CENTER", 0, 0)
         row.barBox = barBox
 
@@ -602,7 +679,7 @@ function addon.CreateHorizontalBarChart(parent, opts)
         local label = barBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         label:SetDrawLayer("OVERLAY", 4)
         label:SetPoint("LEFT", barBox, "LEFT", 10, 0)
-        label:SetWidth(120)
+        label:SetWidth(124)
         label:SetJustifyH("LEFT")
         label:SetTextColor(0.98, 0.96, 0.92)
         label:SetShadowOffset(1, -1)
@@ -612,7 +689,7 @@ function addon.CreateHorizontalBarChart(parent, opts)
         local valText = barBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         valText:SetDrawLayer("OVERLAY", 4)
         valText:SetPoint("RIGHT", barBox, "RIGHT", -10, 0)
-        valText:SetWidth(120)
+        valText:SetWidth(116)
         valText:SetJustifyH("RIGHT")
         valText:SetTextColor(1.0, 0.92, 0.74)
         valText:SetShadowOffset(1, -1)
@@ -659,63 +736,36 @@ function addon.CreateHorizontalBarChart(parent, opts)
     widget.tickLabels = tickLabels
 
     function widget.SetData(_, items, trackedDenom)
-        local denom = math.max(tonumber(trackedDenom) or 0, 0)
+        currentItems = items or {}
+        currentDenom = math.max(tonumber(trackedDenom) or 0, 0)
         local maxPct = 0
-        for _, item in ipairs(items or {}) do
-            local pct = (denom > 0) and ((item.value / denom) * 100) or 0
+        for _, item in ipairs(currentItems) do
+            local pct = (currentDenom > 0) and ((item.value / currentDenom) * 100) or 0
             if pct > maxPct then
                 maxPct = pct
             end
         end
 
-        -- Honest, rounded zero-baseline upper bound (20%, 40%, 60%, 80%, or 100%)
-        local scaleCapPct
+        -- Honest, rounded zero-baseline upper bound across all categories
         if maxPct <= 0 then
-            scaleCapPct = 100
+            currentScaleCapPct = 100
         elseif maxPct <= 18 then
-            scaleCapPct = 20
+            currentScaleCapPct = 20
         elseif maxPct <= 36 then
-            scaleCapPct = 40
+            currentScaleCapPct = 40
         elseif maxPct <= 55 then
-            scaleCapPct = 60
+            currentScaleCapPct = 60
         elseif maxPct <= 75 then
-            scaleCapPct = 80
+            currentScaleCapPct = 80
         else
-            scaleCapPct = 100
+            currentScaleCapPct = 100
         end
 
         tickLabels[1]:SetText("0%")
-        tickLabels[2]:SetText(string.format("%d%%", math.floor(scaleCapPct * 0.5)))
-        tickLabels[3]:SetText(string.format("%d%%", scaleCapPct))
+        tickLabels[2]:SetText(string.format("%d%%", math.floor(currentScaleCapPct * 0.5)))
+        tickLabels[3]:SetText(string.format("%d%%", currentScaleCapPct))
 
-        for i = 1, maxRows do
-            local row = rows[i]
-            local item = items and items[i]
-            if item then
-                local pct = (denom > 0) and ((item.value / denom) * 100) or 0
-                local pctText = addon.FormatPercent(item.value, denom)
-                item.pctText = pctText
-                row.itemData = item
-                row.label:SetText(item.label)
-                row.valText:SetText(string.format("%s · %s", addon.FormatHoursCompact(item.value), pctText))
-                row.border:SetTint(addon.COLORS.borderTint, 1.0)
-
-                if item.value > 0 and denom > 0 then
-                    local frac = math.min(1, pct / scaleCapPct)
-                    row.fill:SetWidth(math.max(4, barAreaW * frac))
-                    SetVertexColorWithBoost(row.fill, item.color, 0, 0.95)
-                    row.fill:Show()
-                    row.fillCap:SetShown(frac < 0.99)
-                else
-                    row.fill:Hide()
-                    row.fillCap:Hide()
-                end
-                row:Show()
-            else
-                row.itemData = nil
-                row:Hide()
-            end
-        end
+        RenderVisibleRows()
     end
 
     return widget

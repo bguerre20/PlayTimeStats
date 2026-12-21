@@ -30,9 +30,9 @@ Account-wide playtime and activity analytics addon for World of Warcraft Forever
 1. **Tier 1 — Engagement (Mutually Exclusive, sums to 100%):**
    - `active` vs. `idle` (plus optional `untracked` pre-addon `/played` when `includeUntrackedInCharts` is enabled).
    - Rendered with part-to-whole **Donut Charts** (`Charts.lua`) so angular area strictly equals proportional share (lie factor = 1.0).
-2. **Tier 2 — Overlapping Activities (Independent Counters):**
-   - `raid`, `dungeon`, `travel`, and `crafting` accrue simultaneously alongside `active` / `idle` (for example, crafting or going AFK inside a raid increments both buckets).
-   - Rendered with zero-baseline **Tufte Horizontal Bar Charts** (`Charts.lua`) with honest rounded percentage scale ticks (`20%`/`40%`/`60%`/`80%`/`100%`) and direct end-of-bar labels.
+2. **Tier 2 — Activity Breakdown (10 Independent Counters):**
+   - `combat`, `raid`, `dungeon`, `grouped`, `solo`, `rested` (City / Rested), `travel`, `crafting`, `auction` (Auctioning), and `dead` (Dead / Corpse) accrue alongside `active` / `idle`.
+   - Rendered with a scrollable zero-baseline **Damage-Meter Bar Chart** (`Charts.lua`, `FauxScrollFrameTemplate`) showing top 4 rows on Overview and top 5 on Character Detail, scaled honestly across all 10 categories (`20%`/`40%`/`60%`/`80%`/`100%`).
 
 ## `PlayTimeStatsDB` Schema (`schemaVersion = 1`)
 
@@ -62,7 +62,11 @@ PlayTimeStatsDB = {
             levelPlayed = 0,
             lastPlayedSync = 0,
             lastSeen = 0,
-            tracked = { active = 0, idle = 0, travel = 0, crafting = 0, dungeon = 0, raid = 0 },
+            tracked = {
+                active = 0, idle = 0, combat = 0, raid = 0, dungeon = 0,
+                grouped = 0, solo = 0, rested = 0, travel = 0, crafting = 0,
+                auction = 0, dead = 0,
+            },
             daily = { ["YYYY-MM-DD"] = { active = 0, idle = 0 } }, -- Pruned to 14 most recent days
         },
     },

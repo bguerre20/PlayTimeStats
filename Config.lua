@@ -23,13 +23,30 @@ addon.COLORS = {
     active = { 0.18, 0.62, 0.36 },
     idle = { 0.36, 0.42, 0.50 },
     untracked = { 0.32, 0.26, 0.21 },
+    combat = { 0.84, 0.36, 0.16 },
     raid = { 0.78, 0.25, 0.24 },
     dungeon = { 0.24, 0.50, 0.78 },
+    grouped = { 0.60, 0.36, 0.74 },
+    solo = { 0.30, 0.62, 0.40 },
+    rested = { 0.42, 0.44, 0.78 },
     travel = { 0.84, 0.60, 0.20 },
     crafting = { 0.20, 0.64, 0.58 },
+    auction = { 0.86, 0.72, 0.22 },
+    dead = { 0.50, 0.46, 0.54 },
 }
 
-addon.ACTIVITY_KEYS = { "raid", "dungeon", "travel", "crafting" }
+addon.ACTIVITY_KEYS = {
+    "combat",
+    "raid",
+    "dungeon",
+    "grouped",
+    "solo",
+    "rested",
+    "travel",
+    "crafting",
+    "auction",
+    "dead",
+}
 
 addon.CATEGORY_META = {
     active = {
@@ -47,15 +64,35 @@ addon.CATEGORY_META = {
         color = addon.COLORS.untracked,
         desc = "Official /played time logged before PlayTimeStats tracking.",
     },
+    combat = {
+        label = "Combat",
+        color = addon.COLORS.combat,
+        desc = "Time spent actively in combat.",
+    },
     raid = {
         label = "Raid",
         color = addon.COLORS.raid,
-        desc = "Time spent inside raid instances (overlaps with other activities).",
+        desc = "Time spent inside raid instances.",
     },
     dungeon = {
         label = "Dungeon",
         color = addon.COLORS.dungeon,
-        desc = "Time spent inside 5-player dungeons (overlaps with other activities).",
+        desc = "Time spent inside 5-player dungeons.",
+    },
+    grouped = {
+        label = "Grouped",
+        color = addon.COLORS.grouped,
+        desc = "Time spent inside a party or raid group.",
+    },
+    solo = {
+        label = "Solo",
+        color = addon.COLORS.solo,
+        desc = "Time spent outside of any party or raid group.",
+    },
+    rested = {
+        label = "City / Rested",
+        color = addon.COLORS.rested,
+        desc = "Time spent in major cities, inns, or rested sanctuaries.",
     },
     travel = {
         label = "Travel",
@@ -66,6 +103,16 @@ addon.CATEGORY_META = {
         label = "Crafting",
         color = addon.COLORS.crafting,
         desc = "Profession window open or active crafting casts.",
+    },
+    auction = {
+        label = "Auctioning",
+        color = addon.COLORS.auction,
+        desc = "Time spent browsing or posting at the Auction House.",
+    },
+    dead = {
+        label = "Dead / Corpse",
+        color = addon.COLORS.dead,
+        desc = "Time spent dead or running back as a ghost.",
     },
 }
 

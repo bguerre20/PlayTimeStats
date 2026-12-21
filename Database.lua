@@ -31,10 +31,9 @@ local function NormalizeTracked(tbl)
     end
     tbl.active = tonumber(tbl.active) or 0
     tbl.idle = tonumber(tbl.idle) or 0
-    tbl.travel = tonumber(tbl.travel) or 0
-    tbl.crafting = tonumber(tbl.crafting) or 0
-    tbl.dungeon = tonumber(tbl.dungeon) or 0
-    tbl.raid = tonumber(tbl.raid) or 0
+    for _, key in ipairs(addon.ACTIVITY_KEYS) do
+        tbl[key] = tonumber(tbl[key]) or 0
+    end
     return tbl
 end
 
@@ -198,17 +197,10 @@ function addon.AddActivityTick(dt, isActive, flags)
     end
 
     if flags then
-        if flags.raid then
-            t.raid = t.raid + seconds
-        end
-        if flags.dungeon then
-            t.dungeon = t.dungeon + seconds
-        end
-        if flags.travel then
-            t.travel = t.travel + seconds
-        end
-        if flags.crafting then
-            t.crafting = t.crafting + seconds
+        for _, key in ipairs(addon.ACTIVITY_KEYS) do
+            if flags[key] then
+                t[key] = (t[key] or 0) + seconds
+            end
         end
     end
 
@@ -330,7 +322,7 @@ function addon.GetCharacterMetrics(rec, charKey, isPreview)
     local trackedTotal = active + idle
     local untracked = math.max(0, totalPlayed - trackedTotal)
     local activePct = (trackedTotal > 0) and ((active / trackedTotal) * 100) or 0
-    return {
+    local metrics = {
         key = charKey,
         rec = rec,
         name = rec.name or "Unknown",
@@ -345,13 +337,13 @@ function addon.GetCharacterMetrics(rec, charKey, isPreview)
         active = active,
         idle = idle,
         activePct = activePct,
-        raid = tracked.raid or 0,
-        dungeon = tracked.dungeon or 0,
-        travel = tracked.travel or 0,
-        crafting = tracked.crafting or 0,
         lastSeen = rec.lastSeen or 0,
         isCurrent = (not isPreview) and (charKey == addon.currentCharKey),
     }
+    for _, key in ipairs(addon.ACTIVITY_KEYS) do
+        metrics[key] = tracked[key] or 0
+    end
+    return metrics
 end
 
 function addon.GetAccountSummary()
@@ -365,13 +357,12 @@ function addon.GetAccountSummary()
         untracked = 0,
         active = 0,
         idle = 0,
-        raid = 0,
-        dungeon = 0,
-        travel = 0,
-        crafting = 0,
         maxCharPlayed = 0,
         characters = list,
     }
+    for _, key in ipairs(addon.ACTIVITY_KEYS) do
+        summary[key] = 0
+    end
 
     for charKey, rec in pairs(charMap) do
         local m = addon.GetCharacterMetrics(rec, charKey, isPreview)
@@ -381,10 +372,9 @@ function addon.GetAccountSummary()
         summary.untracked = summary.untracked + m.untracked
         summary.active = summary.active + m.active
         summary.idle = summary.idle + m.idle
-        summary.raid = summary.raid + m.raid
-        summary.dungeon = summary.dungeon + m.dungeon
-        summary.travel = summary.travel + m.travel
-        summary.crafting = summary.crafting + m.crafting
+        for _, key in ipairs(addon.ACTIVITY_KEYS) do
+            summary[key] = summary[key] + (m[key] or 0)
+        end
         if m.totalPlayed > summary.maxCharPlayed then
             summary.maxCharPlayed = m.totalPlayed
         end

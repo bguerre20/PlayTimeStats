@@ -18,6 +18,8 @@ globals = {
 }
 
 read_globals = {
+    "AuctionFrame",
+    "AuctionHouseFrame",
     "ButtonFrameTemplate_HideAttic",
     "C_AddOns",
     "C_Texture",
@@ -41,8 +43,11 @@ read_globals = {
     "InCombatLockdown",
     "InterfaceOptionsFrame_OpenToCategory",
     "InterfaceOptions_AddCategory",
+    "IsInGroup",
     "IsInInstance",
+    "IsInRaid",
     "IsMounted",
+    "IsResting",
     "IsShiftKeyDown",
     "Minimap",
     "MinimapCluster",
@@ -58,6 +63,7 @@ read_globals = {
     "UnitAffectingCombat",
     "UnitClass",
     "UnitIsAFK",
+    "UnitIsDeadOrGhost",
     "UnitLevel",
     "UnitName",
     "UnitOnTaxi",
