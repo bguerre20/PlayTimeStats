@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: PlayTimeStats
 ## Notes: Tracks account-wide /played totals, Active vs. Idle time, and activity breakdowns across your characters.
-## Author: Bryan
+## Author: Kaelisk
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\PlayTimeStats\Media\Icon
 ## SavedVariables: PlayTimeStatsDB
