@@ -53,3 +53,12 @@ Use `/pts` or `/playtimestats`:
 ## Technical Documentation
 
 For module load order, `PlayTimeStatsDB` schema details, and contributor guidelines, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## More Addons by Bryan
+
+Lightweight, zero-taint addons designed to look and feel native to World of Warcraft Classic and WoW Forever:
+
+- **Azeroth Creature Compendium** - Personal bestiary recording creature loot, abilities, immunities, and research ranks as you play.
+- **Better Roll Window** - Moveable bronze loot roll frames, live party roll results, and searchable roll history.
+- **Classic Damage Meter Skin** - Classic WoW notched bronze frame styling for Blizzard's built-in Damage Meter.
+- **Minimal Quest Tracker** - Lightweight 1-to-1 Quest Log tracker with Auto-Zone filtering and quest pinning.

@@ -1,5 +1,8 @@
 # PlayTimeStats
 
+## Unreleased
+- Updated the in-game addon icon to a solid pie chart without the center ring.
+
 ## v1.0.0 (2026-12-21)
 - Added the PlayTimeStats window (`/pts`) with an Account Overview and per-character detail pages.
 - Added automatic `/played` syncing on login and manual `/pts sync` support across all characters on the account.
