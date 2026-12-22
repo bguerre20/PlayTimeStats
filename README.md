@@ -54,7 +54,7 @@ Use `/pts` or `/playtimestats`:
 
 For module load order, `PlayTimeStatsDB` schema details, and contributor guidelines, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## More Addons by Bryan
+## More Addons by Kaelisk
 
 Lightweight, zero-taint addons designed to look and feel native to World of Warcraft Classic and WoW Forever:
 

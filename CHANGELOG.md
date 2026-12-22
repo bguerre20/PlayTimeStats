@@ -1,6 +1,6 @@
 # PlayTimeStats
 
-## Unreleased
+## v1.0.1 (2026-12-22)
 - Updated the in-game addon icon to a solid pie chart without the center ring.
 
 ## v1.0.0 (2026-12-21)
