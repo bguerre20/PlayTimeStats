@@ -1,5 +1,8 @@
 # PlayTimeStats
 
+## v1.0.2 (2026-12-22)
+- Updated addon author metadata and license to Kaelisk.
+
 ## v1.0.1 (2026-12-22)
 - Updated the in-game addon icon to a solid pie chart without the center ring.
 
