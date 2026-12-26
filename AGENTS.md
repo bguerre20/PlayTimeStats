@@ -61,10 +61,10 @@ Every feature, bugfix, or refactor that changes schemas, events, modules, UI vie
    6. `UI.lua` (`PlayTimeStatsFrame` Overview and Character Detail views)
    7. `Minimap.lua` (scale-aware minimap button and Addon Compartment handler)
    8. `Options.lua` (Blizzard Settings canvas and reset confirmation popups)
-   9. `Core.lua` (combat deferral queue, lifecycle bootstrap, `/pts` slash command router)
+   9. `Core.lua` (lifecycle bootstrap, shared toggles, `/pts` slash command router)
 2. **Database Mutations via Helpers Only:** Mutate `PlayTimeStatsDB` only through `Database.lua` helpers (`GetOrCreateCharacter`, `UpdateCurrentCharacterMeta`, `RecordPlayedSync`, `AddActivityTick`, `FlushLogoutPlayedEstimate`, `RemoveCharacter`, `ResetCurrentCharacter`, `ResetAllData`). `/pts test` must remain strictly read-only.
-3. **Combat Safety & Anti-Drift Windows:** `OpenSettings()` must check `InCombatLockdown()` and refuse cleanly during combat. Use `addon.RunOutOfCombat` for deferred out-of-combat work. Keep `SetDontSavePosition(true)` and `SetUserPlaced(false)` on `PlayTimeStatsFrame`.
-4. **Zero Absolute Paths:** Never commit local filesystem paths or `file:///` URIs in Lua or markdown files. Use repository-relative links only.
+3. **Combat Safety & Anti-Drift Windows:** `OpenSettings()` must check `InCombatLockdown()` and refuse cleanly during combat. Keep `SetDontSavePosition(true)` and `SetUserPlaced(false)` on `PlayTimeStatsFrame`.
+4. **Zero Absolute Paths:** Never commit local filesystem paths or file-scheme URIs in Lua or markdown files. Use repository-relative links only.
 5. **Lint & Deploy Gate:** Run `powershell -ExecutionPolicy Bypass -File .\lint.ps1` (`0 warnings / 0 errors`) and `powershell -ExecutionPolicy Bypass -File .\deploy.ps1` before asking for in-game testing.
 
 ---

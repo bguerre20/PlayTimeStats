@@ -289,9 +289,7 @@ local function BuildOverviewPage(parent)
     settingsBtn:SetPoint("RIGHT", kpiStrip, "RIGHT", -10, 0)
     settingsBtn:SetText("Settings")
     settingsBtn:SetScript("OnClick", function()
-        if addon.OpenSettings then
-            addon:OpenSettings()
-        end
+        addon:OpenSettings()
     end)
 
     local syncBtn = CreateFrame("Button", nil, kpiStrip, "UIPanelButtonTemplate")
@@ -299,10 +297,8 @@ local function BuildOverviewPage(parent)
     syncBtn:SetPoint("RIGHT", settingsBtn, "LEFT", -6, 0)
     syncBtn:SetText("Sync /played")
     syncBtn:SetScript("OnClick", function()
-        if addon.RequestPlayedNow then
-            if addon.RequestPlayedNow(true) then
-                PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-            end
+        if addon.RequestPlayedNow(true) then
+            PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         end
     end)
 

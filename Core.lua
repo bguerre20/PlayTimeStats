@@ -1,43 +1,6 @@
 local ADDON_NAME, addon = ...
 
 -- ============================================================================
--- Kit 4: Combat Lockdown Deferral Queue
--- ============================================================================
-
-local pendingOutOfCombat = {}
-local combatQueueFrame = CreateFrame("Frame")
-combatQueueFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-
-function addon.RunOutOfCombat(key, fn)
-    if type(fn) ~= "function" then
-        return
-    end
-    if InCombatLockdown and InCombatLockdown() then
-        if key then
-            pendingOutOfCombat[key] = fn
-        else
-            table.insert(pendingOutOfCombat, fn)
-        end
-        return
-    end
-    fn()
-end
-
-combatQueueFrame:SetScript("OnEvent", function(_, event)
-    if event ~= "PLAYER_REGEN_ENABLED" then
-        return
-    end
-    local snapshot = {}
-    for k, fn in pairs(pendingOutOfCombat) do
-        snapshot[k] = fn
-    end
-    wipe(pendingOutOfCombat)
-    for _, fn in pairs(snapshot) do
-        addon.SafeCall(fn)
-    end
-end)
-
--- ============================================================================
 -- Shared Toggles & Slash Commands
 -- ============================================================================
 
@@ -118,8 +81,6 @@ bootFrame:SetScript("OnEvent", function(_, event, arg1)
         addon.InitTracker()
         addon.InitMinimap()
     elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
-        if addon.UpdateMinimapButtonPosition then
-            addon.UpdateMinimapButtonPosition()
-        end
+        addon.UpdateMinimapButtonPosition()
     end
 end)

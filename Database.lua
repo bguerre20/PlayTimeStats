@@ -277,7 +277,7 @@ end
 -- ============================================================================
 
 function addon.GetActiveCharactersMap()
-    if addon.isTestPreviewActive and addon.GetTestFixtures then
+    if addon.isTestPreviewActive then
         return addon.GetTestFixtures(), true
     end
     if addon.db and addon.db.characters then

@@ -181,7 +181,7 @@ function addon.InitMinimap()
         GameTooltip:AddLine(addon.TITLE, 1.0, 0.82, 0.0)
         local summary = addon.GetAccountSummary()
         GameTooltip:AddLine("Account /played: " .. addon.FormatDuration(summary.totalPlayed), 0.94, 0.90, 0.82)
-        if addon.IsRestrictedPvP and addon.IsRestrictedPvP() then
+        if addon.IsRestrictedPvP() then
             GameTooltip:AddLine("Status: Paused (Battleground/Arena)", 0.75, 0.72, 0.66)
         elseif addon.settings and addon.settings.enabled == false then
             GameTooltip:AddLine("Status: Tracking paused", 0.75, 0.72, 0.66)

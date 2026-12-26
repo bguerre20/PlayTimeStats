@@ -137,7 +137,7 @@ local function OnSecondTick()
 
     sessionSeconds = sessionSeconds + 1
 
-    if addon.RefreshUI and addon.mainFrame and addon.mainFrame:IsShown() then
+    if addon.mainFrame and addon.mainFrame:IsShown() then
         addon.RefreshUI()
     end
 end
@@ -172,7 +172,7 @@ local function OnTrackerEvent(_, event, arg1, arg2)
         local levelPlayed = addon.SafeNumber(arg2, nil)
         if totalPlayed then
             addon.RecordPlayedSync(totalPlayed, levelPlayed)
-            if addon.RefreshUI and addon.mainFrame and addon.mainFrame:IsShown() then
+            if addon.mainFrame and addon.mainFrame:IsShown() then
                 addon.RefreshUI()
             end
         end

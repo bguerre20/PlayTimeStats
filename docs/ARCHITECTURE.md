@@ -23,7 +23,7 @@ Account-wide playtime and activity analytics addon for World of Warcraft Forever
 | 6 | `UI.lua` | `PlayTimeStatsFrame` (`ButtonFrameTemplate`) with Account Overview (`FauxScrollFrameTemplate` list + inline proportional bars) and Character Detail sub-page drill-down. |
 | 7 | `Minimap.lua` | Kit 3 scale-aware minimap button (`MINIMAP_SHAPES`, `EditMode.Exit`, disabled desaturation) and `PlayTimeStats_OnAddonCompartmentClick`. |
 | 8 | `Options.lua` | Kit 2 single-screen Blizzard Settings canvas (`Settings.RegisterCanvasLayoutCategory` using numeric `category:GetID()`), `UIPanelButtonTemplate` idle presets, and `StaticPopupDialogs` reset confirmations. |
-| 9 | `Core.lua` | Kit 4 `PLAYER_REGEN_ENABLED` combat deferral queue, addon lifecycle bootstrap (`ADDON_LOADED`, `PLAYER_LOGIN`), and `/pts` slash command router. |
+| 9 | `Core.lua` | Addon lifecycle bootstrap (`ADDON_LOADED`, `PLAYER_LOGIN`), shared toggles, and `/pts` slash command router. |
 
 ## Two-Tier Data & Tufte Visualization Model
 
@@ -77,5 +77,5 @@ PlayTimeStatsDB = {
 - **Battleground / Arena Inactivity:** When `IsInInstance()` returns `instanceType == "pvp"` or `"arena"`, `Tracker.lua` halts the 1-second accumulator, ignores gameplay events, and suppresses automatic `RequestTimePlayed()`.
 - **Zero Forbidden APIs:** Never subscribes to `COMBAT_LOG_EVENT_UNFILTERED`, never uses `UIDropDownMenuTemplate` or `MenuUtil`, and never hooks `ChatFrame_DisplayTimePlayed` or `ChatFrame.AddMessage`.
 - **Secret-Value Guards:** Dynamic unit, speed, spellcast, and instance checks pass through `IsSecretValue` / `SafeString` / `SafeNumber` / `SafeBool` / `SafeCall`, with fail-safe behavior when `debugMode == false`.
-- **Combat Safety:** `OpenSettings()` checks `InCombatLockdown()` and refuses gracefully during combat; `Core.lua` exposes `RunOutOfCombat` for deferred updates.
+- **Combat Safety:** `OpenSettings()` checks `InCombatLockdown()` and refuses gracefully during combat.
 - **Anti-Drift Positioning:** `PlayTimeStatsFrame` calls `SetDontSavePosition(true)` and `SetUserPlaced(false)` after every drag and restore.
